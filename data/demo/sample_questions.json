@@ -1,0 +1,154 @@
+[
+  {
+    "id": "D01",
+    "question": "Thủ tục xin nghỉ học tạm thời được quy định ra sao?",
+    "group": "demo_chinh",
+    "reference_location": {
+      "document_id": "HCMUTE_QCDT_1727_2021",
+      "section": "Điều 17",
+      "pdf_pages": [23, 24]
+    },
+    "answerable": true,
+    "draft_note": "Nhãn tham chiếu nháp, không phải chấm của người."
+  },
+  {
+    "id": "D02",
+    "question": "So sánh thời gian thiết kế và số tín chỉ tối thiểu của cử nhân chính quy và vừa làm vừa học theo bảng 1.",
+    "group": "demo_chinh",
+    "reference_location": {
+      "document_id": "HCMUTE_QCDT_1727_2021",
+      "section": "Bảng 1 (Điều 2; lưu ý metadata G0 gắn nhầm Điều 15)",
+      "pdf_pages": [3]
+    },
+    "answerable": true,
+    "draft_note": "Nhãn tham chiếu nháp, không phải chấm của người."
+  },
+  {
+    "id": "D03",
+    "question": "Điều kiện để đăng ký học chương trình thứ hai là gì?",
+    "group": "demo_chinh",
+    "reference_location": {
+      "document_id": "HCMUTE_QCDT_1727_2021",
+      "section": "Điều 20",
+      "pdf_pages": [25, 26]
+    },
+    "answerable": true,
+    "draft_note": "Nhãn tham chiếu nháp, không phải chấm của người."
+  },
+  {
+    "id": "D04",
+    "question": "Thư viện công cộng ở Cần Thơ mở cửa sáng Chủ nhật lúc mấy giờ?",
+    "group": "demo_chinh",
+    "reference_location": null,
+    "answerable": false,
+    "draft_note": "Nhãn tham chiếu nháp: câu ngoài phạm vi kho HCMUTE."
+  },
+  {
+    "id": "D05",
+    "question": "Đã học môn A nhưng chưa đạt, điều kiện đăng ký môn B khi A là học trước hoặc tiên quyết là gì?",
+    "group": "demo_chinh",
+    "reference_location": {
+      "document_id": "HCMUTE_QCDT_1727_2021",
+      "section": "Điều 3",
+      "pdf_pages": [5]
+    },
+    "answerable": true,
+    "draft_note": "Nhãn tham chiếu nháp, không phải chấm của người."
+  },
+  {
+    "id": "TB001",
+    "question": "Theo Quyết định 1727/QĐ-ĐHSPKT năm 2021, sinh viên tích lũy 85 tín chỉ thuộc năm đào tạo nào?",
+    "group": "doc_bang",
+    "reference_location": {
+      "document_id": "HCMUTE_QCDT_1727_2021",
+      "section": "Bảng 5 (Điều 12)",
+      "pdf_pages": [20]
+    },
+    "answerable": true,
+    "draft_note": "Nhãn tham chiếu nháp, không phải chấm của người."
+  },
+  {
+    "id": "F37",
+    "question": "Điểm học phần 8,7 đổi sang điểm chữ và thang 4 là bao nhiêu theo Bảng 2?",
+    "group": "doc_bang",
+    "reference_location": {
+      "document_id": "HCMUTE_QCDT_1727_2021",
+      "section": "Bảng 2 (Điều 11)",
+      "pdf_pages": [15]
+    },
+    "answerable": true,
+    "draft_note": "Nhãn tham chiếu nháp, không phải chấm của người."
+  },
+  {
+    "id": "P001",
+    "question": "Điều kiện để sinh viên được xét công nhận tốt nghiệp gồm những gì?",
+    "group": "nhieu_dieu_kien",
+    "reference_location": {
+      "document_id": "HCMUTE_QCDT_1727_2021",
+      "section": "Điều 16",
+      "pdf_pages": [22]
+    },
+    "answerable": true,
+    "draft_note": "Nhãn tham chiếu nháp, không phải chấm của người."
+  },
+  {
+    "id": "F26",
+    "question": "Người có điểm tích lũy loại giỏi có thể bị hạ hạng tốt nghiệp vì học lại hoặc kỷ luật ra sao?",
+    "group": "nhieu_dieu_kien",
+    "reference_location": {
+      "document_id": "HCMUTE_QCDT_1727_2021",
+      "section": "Điều 16",
+      "pdf_pages": [23]
+    },
+    "answerable": true,
+    "draft_note": "Nhãn tham chiếu nháp, không phải chấm của người."
+  },
+  {
+    "id": "F13",
+    "question": "Kỳ hè trong quy chế 1727 kéo dài mấy tuần học và mấy tuần đánh giá tối thiểu?",
+    "group": "khac_tu_vung",
+    "reference_location": {
+      "document_id": "HCMUTE_QCDT_1727_2021",
+      "section": "Điều 8",
+      "pdf_pages": [9]
+    },
+    "answerable": true,
+    "draft_note": "Nhãn tham chiếu nháp, không phải chấm của người."
+  },
+  {
+    "id": "F27",
+    "question": "Nghỉ một thời gian vì lý do cá nhân có làm dừng việc tính thời gian học chính thức không?",
+    "group": "khac_tu_vung",
+    "reference_location": {
+      "document_id": "HCMUTE_QCDT_1727_2021",
+      "section": "Điều 17",
+      "pdf_pages": [24]
+    },
+    "answerable": true,
+    "draft_note": "Nhãn tham chiếu nháp, không phải chấm của người."
+  },
+  {
+    "id": "P009",
+    "question": "Lịch thi của lớp cụ thể vào tuần tới là khi nào?",
+    "group": "thieu_can_cu",
+    "reference_location": null,
+    "answerable": false,
+    "draft_note": "Nhãn tham chiếu nháp: dữ liệu động, ngoài phạm vi kho tĩnh G0."
+  },
+  {
+    "id": "P010",
+    "question": "Học phí của học kỳ tiếp theo là bao nhiêu?",
+    "group": "thieu_can_cu",
+    "reference_location": null,
+    "answerable": false,
+    "draft_note": "Nhãn tham chiếu nháp: dữ liệu động, ngoài phạm vi kho tĩnh G0."
+  },
+  {
+    "id": "U13",
+    "question": "Quy chế học vụ của Trường Đại học Bách khoa Hà Nội quy định thế nào về thời gian học tối đa?",
+    "group": "thieu_can_cu",
+    "reference_location": null,
+    "answerable": false,
+    "draft_note": "Nhãn tham chiếu nháp: ngoài phạm vi trường HCMUTE."
+  }
+]
