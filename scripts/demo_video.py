@@ -14,6 +14,7 @@ from pathlib import Path
 
 from rag_hcmute import console_app
 from rag_hcmute.console_app import DEFAULT_CHUNKS_PATH, FUSION_BRANCH_DEPTH, create_retriever
+from rag_hcmute.privacy import mask_contacts
 
 DEFAULT_DENSE_MODEL = Path(
     r"D:\RAG\models\huggingface\hub\models--BAAI--bge-m3\snapshots"
@@ -32,14 +33,6 @@ QUESTIONS = [
     ("Đã học môn A nhưng chưa đạt, điều kiện đăng ký môn B khi A là học trước hoặc tiên quyết là gì?",
      "Câu phân biệt hai khái niệm: Điều 3, trang PDF 5; kiểm tra có tách học trước và tiên quyết không."),
 ]
-
-_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-_PHONE = re.compile(r"(?<!\d)(?:\+?84|0)(?:[\s.]?\d){8,10}(?!\d)")
-
-
-def mask_contacts(text: str) -> str:
-    return _PHONE.sub("[SĐT đã che]", _EMAIL.sub("[email đã che]", text))
-
 
 def _install_masking() -> None:
     original = console_app._format_hit
