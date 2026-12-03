@@ -24,14 +24,18 @@ from rag_hcmute.console_app import (
     _corpus_chunk_count,
     create_retriever,
 )
+from rag_hcmute.demo.compare_mode import LazyRerankerHolder, run_compare_mode
+from rag_hcmute.demo.explain_mode import run_explain_mode
 from rag_hcmute.demo.health import (
     DEFAULT_BGE_M3_PATH,
     DEFAULT_DENSE_CACHE_DIR,
     DEFAULT_RAW_PDF_DIR,
+    DEFAULT_RERANKER_PATH,
     HealthReport,
     render_health_table,
     run_health_checks,
 )
+from rag_hcmute.demo.inspector_mode import inspect_chunk_once, run_inspector_mode
 from rag_hcmute.demo.qa_mode import (
     DEFAULT_CONTEXT_WINDOW,
     DEFAULT_PROMPT_VARIANT,
@@ -81,6 +85,7 @@ class DemoSessionState:
     logger: SessionLogger | None
     ollama_enabled: bool
     startup_seconds: float
+    reranker_holder: LazyRerankerHolder = field(default_factory=lambda: LazyRerankerHolder(DEFAULT_RERANKER_PATH))
     last_hits: tuple[RetrievalHit, ...] = field(default_factory=tuple)
 
 
@@ -111,6 +116,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="Chế độ chạy; mặc định mở menu tương tác.",
     )
     parser.add_argument("--question", help="Chạy một câu hỏi không tương tác rồi thoát (dùng với --mode qa|explain|compare).")
+    parser.add_argument("--chunk-id", help="Mã chunk cần tra cứu khi dùng --mode inspect không tương tác.")
+    parser.add_argument("--with-rerank", action="store_true", help="Bật thêm 2 cột rerank khi chạy --mode compare.")
     return parser
 
 
@@ -258,6 +265,64 @@ def _handle_qa_interactive(console: Console, state: DemoSessionState) -> None:
         offer_open_pdf_page(console, turn.hits, raw_dir=state.config.raw_pdf_dir)
 
 
+def _match_sample_question(
+    question_text: str,
+    samples: list[SampleQuestion],
+) -> tuple[str, SampleQuestion | None]:
+    """Khớp chuỗi đầu vào theo mã câu mẫu (vd. D02) hoặc nội dung câu mẫu nếu trùng."""
+    stripped = question_text.strip()
+    by_id = {s.id.upper(): s for s in samples}
+    if stripped.upper() in by_id:
+        sample = by_id[stripped.upper()]
+        return sample.question, sample
+    for sample in samples:
+        if sample.question == stripped:
+            return sample.question, sample
+    return stripped, None
+
+
+def _handle_explain_interactive(console: Console, state: DemoSessionState) -> None:
+    selected = prompt_select_question(console, state.sample_questions)
+    if selected is None:
+        return
+    question, sample = selected
+    trace = run_explain_mode(
+        state.retriever,
+        question,
+        console=console,
+        top_k=state.config.top_k,
+        use_llm=state.ollama_enabled,
+        no_pause=state.config.no_pause,
+        sample=sample,
+        generator_model=state.config.generator_model,
+        prompt_variant=state.config.prompt_variant,
+        context_window=state.config.context_window,
+        ollama_url=state.config.ollama_url,
+        raw_pdf_dir=state.config.raw_pdf_dir,
+        logger=state.logger,
+    )
+    state.last_hits = trace.fused_hits
+
+
+def _handle_compare_interactive(console: Console, state: DemoSessionState) -> None:
+    selected = prompt_select_question(console, state.sample_questions)
+    if selected is None:
+        return
+    question, sample = selected
+    columns = run_compare_mode(
+        state.retriever,
+        question,
+        console=console,
+        top_k=state.config.top_k,
+        include_rerank=False,
+        no_pause=state.config.no_pause,
+        sample=sample,
+        reranker_holder=state.reranker_holder,
+    )
+    if len(columns) >= 3:
+        state.last_hits = columns[2].hits
+
+
 def _run_interactive_menu(console: Console, state: DemoSessionState) -> int:
     while True:
         console.print()
@@ -278,9 +343,16 @@ def _run_interactive_menu(console: Console, state: DemoSessionState) -> int:
         try:
             if choice == "1":
                 _handle_qa_interactive(console, state)
-            elif choice in {"2", "3", "4"}:
-                console.print(
-                    f"[yellow]Mục {choice} sẽ được hoàn thiện ở CP2 theo đúng kế hoạch đã duyệt.[/yellow]"
+            elif choice == "2":
+                _handle_explain_interactive(console, state)
+            elif choice == "3":
+                _handle_compare_interactive(console, state)
+            elif choice == "4":
+                run_inspector_mode(
+                    state.retriever,
+                    console=console,
+                    last_hits=state.last_hits,
+                    raw_pdf_dir=state.config.raw_pdf_dir,
                 )
             elif choice == "5":
                 _render_system_info(console, state)
@@ -397,14 +469,28 @@ def main(argv: Sequence[str] | None = None) -> int:
     # 3. Non-interactive mode
     if args.question is not None or args.mode != "menu":
         mode = "qa" if args.mode == "menu" else args.mode
+        console.print(render_header(state))
+        if mode == "inspect":
+            if not args.chunk_id:
+                run_inspector_mode(
+                    state.retriever,
+                    console=console,
+                    last_hits=state.last_hits,
+                    raw_pdf_dir=config.raw_pdf_dir,
+                )
+                return 0
+            found = inspect_chunk_once(state.retriever, args.chunk_id, console=console)
+            return 0 if found else 3
+
+        if not args.question:
+            console.print(f"[red]Cần truyền --question khi chạy --mode {mode} không tương tác.[/red]")
+            return 2
+        resolved_q, matched_sample = _match_sample_question(args.question, state.sample_questions)
+
         if mode == "qa":
-            if not args.question:
-                console.print("[red]Cần truyền --question khi chạy --mode qa không tương tác.[/red]")
-                return 2
-            console.print(render_header(state))
             turn = execute_qa_turn(
                 state.retriever,
-                args.question.strip(),
+                resolved_q,
                 console=console,
                 top_k=config.top_k,
                 use_llm=state.ollama_enabled,
@@ -413,7 +499,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 context_window=config.context_window,
                 ollama_url=config.ollama_url,
             )
-            render_qa_result(console, turn)
+            render_qa_result(console, turn, sample=matched_sample)
             log_qa_turn(
                 state.logger,
                 turn,
@@ -423,7 +509,37 @@ def main(argv: Sequence[str] | None = None) -> int:
                 context_window=config.context_window,
             )
             return 0 if turn.status != "generation_error" else 3
-        console.print(f"[yellow]Chế độ '{mode}' sẽ được hoàn thiện ở CP2.[/yellow]")
+
+        if mode == "explain":
+            trace = run_explain_mode(
+                state.retriever,
+                resolved_q,
+                console=console,
+                top_k=config.top_k,
+                use_llm=state.ollama_enabled,
+                no_pause=config.no_pause,
+                sample=matched_sample,
+                generator_model=config.generator_model,
+                prompt_variant=config.prompt_variant,
+                context_window=config.context_window,
+                ollama_url=config.ollama_url,
+                raw_pdf_dir=config.raw_pdf_dir,
+                logger=state.logger,
+            )
+            return 0 if trace.llm_error is None else 3
+
+        if mode == "compare":
+            run_compare_mode(
+                state.retriever,
+                resolved_q,
+                console=console,
+                top_k=config.top_k,
+                include_rerank=args.with_rerank,
+                no_pause=config.no_pause,
+                sample=matched_sample,
+                reranker_holder=state.reranker_holder,
+            )
+            return 0
         return 0
 
     return _run_interactive_menu(console, state)
