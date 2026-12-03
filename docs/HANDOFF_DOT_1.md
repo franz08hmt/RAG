@@ -191,7 +191,7 @@ Kiểm kê Document Class/đầu vào mới nhất: `docs/evidence/INPUT_DOCUMEN
 
 - Bản report Mốc 1 mới: `reports/22110068_RAG_Bao_Cao_Tien_Do_Dot_1_v6.docx`; tạo từ template v2, giữ nguyên mẫu bìa/logo/khung, nội dung thân bài được thay mới theo năm chương. Bản v2 không bị ghi đè.
 - Đã chạy thêm phép thử embedding BGE-M3 vs multilingual-E5-small; vector store FAISS IndexFlatIP vs Qdrant local exact; nối Ollama/Qwen3:4B cho generation pilot. Raw output nằm trong `artifacts/results/` Git-ignored; report builder dựng bảng từ raw JSON và ghi run ID.
-- Tài liệu học tập/đọc tiếp: `docs/tim_hieu/`, `docs/hoc_tap/`, `CAU_HOI_BAO_VE.md`, `docs/TRUY_VET_YC.md`, `data/eval/README.md`.
+- Tài liệu học tập/đọc tiếp: `docs/tim_hieu/`, `docs/hoc_tap/`, `docs/TRUY_VET_YC.md`, `data/eval/README.md`.
 - YC1–YC13 được truy vết nguyên số thứ tự; nhiều YC vẫn một phần. Chưa có holdout độc lập; câu hỏi mới/gold chưa được người học duyệt; mới đo hai embedding, một reranker, hai store exact; OCR/table/image chưa tổng quát; semantic correctness, faithfulness, citation support và refusal policy chưa đạt.
 - Ràng buộc giữ nguyên: branch `tim-hieu-rag-dot2`, không push/merge/PR; `main` và PR #2 không đổi; không dùng Gemini/API trả phí; corpus/PII/model weights/raw text ở ngoài Git. QĐ 3116/2025 không đưa vào G0 do scan/OCR chưa được kiểm chứng đủ.
 - Sau khi report được kiểm tra: chạy pytest/compileall/style audit; nếu có lỗi, sửa trên chính working copy mới này, không đụng report đã nộp trước.

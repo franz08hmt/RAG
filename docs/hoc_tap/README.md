@@ -4,7 +4,6 @@ Các tài liệu học tập được chia theo đúng luồng giải thích: ki
 
 - Nội dung lý thuyết: `../tim_hieu/`.
 - Truy vết YC1–YC13: `../TRUY_VET_YC.md`.
-- Bộ câu hỏi tự kiểm tra: `../../CAU_HOI_BAO_VE.md`.
 - Quy tắc question/gold/eval data: `../../data/eval/README.md`.
 
 ## Lệnh cơ bản trên Windows
