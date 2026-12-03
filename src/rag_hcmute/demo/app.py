@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import sys
 import time
 from dataclasses import dataclass, field
@@ -173,9 +174,9 @@ def _render_system_info(console: Console, state: DemoSessionState) -> None:
     console.print(render_health_table(fresh_health))
 
     dense_metrics = getattr(state.retriever, "startup_metrics", {}).get("dense", {})
-    cfg_table = Table(title="Cấu hình đang chạy", show_lines=False, expand=True)
-    cfg_table.add_column("Tham số", style="bold", width=26)
-    cfg_table.add_column("Giá trị")
+    cfg_table = Table(title="Cấu hình đang chạy", show_lines=False, expand=False)
+    cfg_table.add_column("Tham số", style="bold", max_width=24, overflow="ellipsis")
+    cfg_table.add_column("Giá trị", max_width=68, overflow="ellipsis")
     cfg_table.add_row("Snapshot chunks", f"{state.config.chunks_path} ({_corpus_chunk_count(state.retriever)} chunk)")
     cfg_table.add_row("Phương pháp truy xuất", f"Hybrid RRF (BM25 + BGE-M3, k=60, {FUSION_BRANCH_DEPTH}/nhánh, không reranker)")
     cfg_table.add_row("Cache dense", f"hit={dense_metrics.get('cache_hit')} | device={dense_metrics.get('device')}")
@@ -411,7 +412,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         no_clear=args.no_clear,
         skip_warmup=args.skip_warmup,
     )
-    console = Console()
+    term_width = shutil.get_terminal_size((120, 30)).columns
+    console = Console(width=term_width)
     warn_if_narrow_terminal(console)
 
     # 1. Health check

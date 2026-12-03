@@ -310,12 +310,12 @@ def run_health_checks(
 def render_health_table(report: HealthReport) -> Table:
     """Dựng bảng Rich hiển thị trạng thái ✓/✗; chỉ hiện cột khắc phục khi có mục lỗi."""
     has_failure = any(not item.ok for item in report.items)
-    table = Table(title="Kiểm tra sức khỏe hệ thống", show_lines=False, expand=True)
-    table.add_column("Hạng mục", style="bold", no_wrap=True)
-    table.add_column("Trạng thái", justify="center", width=10, no_wrap=True)
-    table.add_column("Chi tiết", ratio=2)
+    table = Table(title="Kiểm tra sức khỏe hệ thống", show_lines=False, expand=False)
+    table.add_column("Hạng mục", style="bold", max_width=22, overflow="ellipsis")
+    table.add_column("Trạng thái", justify="center", width=10)
+    table.add_column("Chi tiết", max_width=44 if has_failure else 62, overflow="ellipsis")
     if has_failure:
-        table.add_column("Cách khắc phục", style="yellow", ratio=1)
+        table.add_column("Cách khắc phục", style="yellow", max_width=32, overflow="ellipsis")
     for item in report.items:
         badge = "[green]✓[/green]" if item.ok else "[red]✗[/red]"
         if has_failure:

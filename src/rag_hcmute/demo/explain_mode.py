@@ -28,6 +28,7 @@ from rag_hcmute.demo.corpus_view import (
     detect_dieu_metadata_warning,
     load_g0_documents,
     load_qwen3_token_counter,
+    short_chunk_id,
 )
 from rag_hcmute.demo.health import DEFAULT_RAW_PDF_DIR
 from rag_hcmute.demo.qa_mode import (
@@ -184,13 +185,13 @@ def run_explain_mode(
     docs = load_g0_documents(manifest_path=manifest_path, pages_dir=pages_dir)
     chunks_per_doc = Counter(c.document_id for c in all_chunks)
     methods_count = Counter(c.chunk_method for c in all_chunks)
-    doc_table = Table(title=f"Kho văn bản G0 ({len(all_chunks)} chunk)", expand=True)
-    doc_table.add_column("Document ID", style="bold")
-    doc_table.add_column("Tiêu đề / Số hiệu")
-    doc_table.add_column("Trang", justify="right", width=6)
-    doc_table.add_column("Chunk", justify="right", width=6)
+    doc_table = Table(title=f"Kho văn bản G0 ({len(all_chunks)} chunk)", expand=False)
+    doc_table.add_column("Document ID", style="bold", max_width=23, overflow="ellipsis")
+    doc_table.add_column("Tiêu đề / Số hiệu", max_width=32, overflow="ellipsis")
+    doc_table.add_column("Trang", justify="right", width=5)
+    doc_table.add_column("Chunk", justify="right", width=5)
     doc_table.add_column("Trích xuất", width=10)
-    doc_table.add_column("SHA-256 (rút gọn)", width=16)
+    doc_table.add_column("SHA-256", width=13)
     for doc in docs:
         title_num = f"{doc.title} ({doc.number})" if doc.number else doc.title
         doc_table.add_row(
@@ -226,15 +227,15 @@ def run_explain_mode(
     console.print(f"[bold]Token hóa ({len(query_tokens)} token):[/bold] {', '.join(query_tokens)}")
     console.print(f"[bold]IDF từng token duy nhất:[/bold] {', '.join(idf_parts)}")
 
-    bm25_table = Table(title=f"Top-{top_k} BM25Okapi ({lex_branch.latency_ms:.2f} ms)", expand=True)
+    bm25_table = Table(title=f"Top-{top_k} BM25Okapi ({lex_branch.latency_ms:.2f} ms)", expand=False)
     bm25_table.add_column("#", justify="right", width=3, style="bold cyan")
-    bm25_table.add_column("Chunk ID", width=28)
-    bm25_table.add_column("Chương / Điều")
+    bm25_table.add_column("Chunk ID", max_width=22, overflow="ellipsis")
+    bm25_table.add_column("Chương / Điều", max_width=26, overflow="ellipsis")
     bm25_table.add_column("Trang", justify="center", width=7)
     bm25_table.add_column("Điểm BM25", justify="right", width=10)
     for hit in bm25_top:
         pg = f"{hit.pdf_page_start}" if hit.pdf_page_start == hit.pdf_page_end else f"{hit.pdf_page_start}–{hit.pdf_page_end}"
-        bm25_table.add_row(str(hit.rank), hit.chunk_id, hit.section_path or "-", pg, f"{hit.score:.4f}")
+        bm25_table.add_row(str(hit.rank), short_chunk_id(hit.chunk_id), hit.section_path or "-", pg, f"{hit.score:.4f}")
     console.print(bm25_table)
     continuous = _pause_step(console, no_pause=no_pause, continuous=continuous)
 
@@ -256,16 +257,28 @@ def run_explain_mode(
         f"[bold]Chuẩn hóa:[/bold] L2 (cosine = inner product) | [bold]Thiết bị:[/bold] {dense_device} | "
         f"[bold]Thời gian nhúng + tìm:[/bold] {dense_branch.latency_ms:.2f} ms"
     )
-    dense_table = Table(title=f"Top-{top_k} Dense BGE-M3", expand=True)
+    dense_table = Table(
+        title=f"Top-{top_k} kết quả Dense BGE-M3 (xếp theo cosine giảm dần)",
+        expand=False,
+    )
     dense_table.add_column("#", justify="right", width=3, style="bold cyan")
-    dense_table.add_column("Chunk ID", width=28)
-    dense_table.add_column("Chương / Điều")
+    dense_table.add_column("Chunk ID", max_width=22, overflow="ellipsis")
+    dense_table.add_column("Chương / Điều", max_width=26, overflow="ellipsis")
     dense_table.add_column("Trang", justify="center", width=7)
     dense_table.add_column("Cosine", justify="right", width=10)
     for hit in dense_top:
         pg = f"{hit.pdf_page_start}" if hit.pdf_page_start == hit.pdf_page_end else f"{hit.pdf_page_start}–{hit.pdf_page_end}"
-        dense_table.add_row(str(hit.rank), hit.chunk_id, hit.section_path or "-", pg, f"{hit.score:.4f}")
+        dense_table.add_row(str(hit.rank), short_chunk_id(hit.chunk_id), hit.section_path or "-", pg, f"{hit.score:.4f}")
     console.print(dense_table)
+    if sample is not None and sample.reference_location is not None:
+        for hit in dense_top:
+            chunk_obj = chunks_map.get(hit.chunk_id)
+            if chunk_obj is not None and sample.reference_location.matches_chunk(chunk_obj):
+                console.print(
+                    f"[green]Dense xếp chunk nguồn tham chiếu ({short_chunk_id(hit.chunk_id)}) "
+                    f"hạng {hit.rank} (cosine {hit.score:.4f}).[/green]"
+                )
+                break
     continuous = _pause_step(console, no_pause=no_pause, continuous=continuous)
 
     # ================= B4. RRF =================
@@ -281,15 +294,15 @@ def run_explain_mode(
         fused_result.hits,
         rank_constant=rank_constant,
     )
-    rrf_table = Table(title=f"Bảng tính RRF Top-{top_k} (đã assert khớp retriever thật ✓)", expand=True)
-    rrf_table.add_column("#", justify="right", width=3, style="bold cyan")
-    rrf_table.add_column("Chunk ID", width=26)
-    rrf_table.add_column("Điều / Trang", width=20)
-    rrf_table.add_column("BM25", justify="center", width=6)
-    rrf_table.add_column("Dense", justify="center", width=6)
-    rrf_table.add_column("1/(60+r1)", justify="right", width=10)
-    rrf_table.add_column("1/(60+r2)", justify="right", width=10)
-    rrf_table.add_column("Tổng RRF", justify="right", width=10, style="bold green")
+    rrf_table = Table(title=f"Bảng tính RRF Top-{top_k} (đã assert khớp retriever thật ✓)", expand=False)
+    rrf_table.add_column("#", justify="right", width=2, style="bold cyan")
+    rrf_table.add_column("Chunk ID", max_width=19, overflow="ellipsis")
+    rrf_table.add_column("Điều / Trang", max_width=22, overflow="ellipsis")
+    rrf_table.add_column("BM25", justify="center", width=5)
+    rrf_table.add_column("Dense", justify="center", width=5)
+    rrf_table.add_column("1/(60+r1)", justify="right", width=9)
+    rrf_table.add_column("1/(60+r2)", justify="right", width=9)
+    rrf_table.add_column("Tổng RRF", justify="right", width=9, style="bold green")
 
     warnings_found: list[str] = []
     for row in rrf_rows:
@@ -297,7 +310,7 @@ def run_explain_mode(
         sec_pg = f"{row.section_path or '-'} ({pg})"
         rrf_table.add_row(
             str(row.final_rank),
-            row.chunk_id,
+            short_chunk_id(row.chunk_id),
             sec_pg,
             f"#{row.bm25_rank}" if row.bm25_rank is not None else "-",
             f"#{row.dense_rank}" if row.dense_rank is not None else "-",
@@ -325,17 +338,17 @@ def run_explain_mode(
     counter = load_qwen3_token_counter()
     pkg_table = Table(
         title=f"Ngữ cảnh đóng gói ({'tokenizer Qwen3 local' if counter.is_exact else 'ước lượng từ khoảng trắng'})",
-        expand=True,
+        expand=False,
     )
-    pkg_table.add_column("Nhãn", style="bold cyan", width=5)
-    pkg_table.add_column("Chunk ID", width=28)
-    pkg_table.add_column("Vị trí nguồn")
-    pkg_table.add_column("Token", justify="right", width=8)
+    pkg_table.add_column("Nhãn", style="bold cyan", width=4)
+    pkg_table.add_column("Chunk ID", max_width=20, overflow="ellipsis")
+    pkg_table.add_column("Vị trí nguồn", max_width=52, overflow="ellipsis")
+    pkg_table.add_column("Token", justify="right", width=7)
     total_src_tokens = 0
     for src in sources:
         tok_count = counter.count_fn(src.text)
         total_src_tokens += tok_count
-        pkg_table.add_row(src.source_id, src.chunk_id, src.location_label, str(tok_count))
+        pkg_table.add_row(src.source_id, short_chunk_id(src.chunk_id), src.location_label, str(tok_count))
     console.print(pkg_table)
 
     req_bundle = build_grounded_request(
@@ -413,9 +426,9 @@ def run_explain_mode(
                 expand=True,
             )
         )
-        check_table = Table(title="Kết quả kiểm tra cấu trúc đầu ra", expand=True)
-        check_table.add_column("Kiểm tra", style="bold")
-        check_table.add_column("Kết quả", justify="center", width=12)
+        check_table = Table(title="Kết quả kiểm tra cấu trúc đầu ra", expand=False)
+        check_table.add_column("Kiểm tra", style="bold", max_width=30, overflow="ellipsis")
+        check_table.add_column("Kết quả", justify="center", max_width=36, overflow="ellipsis")
         check_table.add_row("JSON hợp lệ", "[green]✓[/green]" if llm_trace.json_valid else "[red]✗[/red]")
         check_table.add_row("Đúng JSON Schema", "[green]✓[/green]" if llm_trace.schema_valid else "[red]✗[/red]")
         check_table.add_row("Citation ID hợp lệ", "[green]✓[/green]" if llm_trace.citations_valid else "[red]✗[/red]")

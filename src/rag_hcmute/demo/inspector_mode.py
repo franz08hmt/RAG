@@ -32,13 +32,13 @@ from rag_hcmute.retrieval.common import RetrievalHit
 def render_documents_table(documents: list[Document], chunks: list[Chunk]) -> Table:
     """Dựng bảng Rich liệt kê 3 tài liệu gốc G0 (số trang, số chunk, SHA-256 rút gọn)."""
     counts = Counter(c.document_id for c in chunks)
-    table = Table(title="Danh sách tài liệu trong snapshot G0", expand=True)
-    table.add_column("Document ID", style="bold cyan")
-    table.add_column("Tiêu đề")
-    table.add_column("Số hiệu", width=16)
-    table.add_column("Trang", justify="right", width=6)
-    table.add_column("Chunk G0", justify="right", width=9)
-    table.add_column("SHA-256 (rút gọn)", width=16)
+    table = Table(title="Danh sách tài liệu trong snapshot G0", expand=False)
+    table.add_column("Document ID", style="bold cyan", max_width=23, overflow="ellipsis")
+    table.add_column("Tiêu đề", max_width=32, overflow="ellipsis")
+    table.add_column("Số hiệu", max_width=15, overflow="ellipsis")
+    table.add_column("Trang", justify="right", width=5)
+    table.add_column("Chunk", justify="right", width=5)
+    table.add_column("SHA-256", width=13)
     for doc in documents:
         table.add_row(
             doc.document_id,
@@ -57,9 +57,9 @@ def render_chunk_detail(
     provenance: ChunkProvenance | None,
 ) -> None:
     """Hiển thị toàn bộ trường ChunkProvenance, cảnh báo Điều N (nếu có) và nội dung đã che PII."""
-    table = Table(title=f"Chi tiết Chunk: {chunk.chunk_id}", show_header=False, expand=True)
-    table.add_column("Trường", style="bold", width=24)
-    table.add_column("Giá trị")
+    table = Table(title=f"Chi tiết Chunk: {chunk.chunk_id}", show_header=False, expand=False)
+    table.add_column("Trường", style="bold", max_width=24, overflow="ellipsis")
+    table.add_column("Giá trị", max_width=66, overflow="ellipsis")
     table.add_row("chunk_id", chunk.chunk_id)
     table.add_row("document_id", f"{chunk.document_id} ({chunk.document_title})")
     table.add_row("section_path", chunk.section_path or "(không có metadata điều/mục)")

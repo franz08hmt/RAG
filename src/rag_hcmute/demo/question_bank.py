@@ -108,13 +108,13 @@ def render_question_bank_table(questions: list[SampleQuestion]) -> Table:
     table = Table(
         title="Ngân hàng câu hỏi mẫu (nhãn tham chiếu nháp, không phải chấm của người)",
         show_lines=False,
-        expand=True,
+        expand=False,
     )
     table.add_column("#", justify="right", width=3, style="bold cyan")
     table.add_column("Mã", width=6, style="bold")
-    table.add_column("Nhóm", width=18)
-    table.add_column("Câu hỏi")
-    table.add_column("Nguồn tham chiếu (nháp)", style="dim")
+    table.add_column("Nhóm", max_width=16, overflow="ellipsis")
+    table.add_column("Câu hỏi", max_width=40, overflow="ellipsis")
+    table.add_column("Nguồn tham chiếu (nháp)", style="dim", max_width=26, overflow="ellipsis")
     for idx, item in enumerate(questions, start=1):
         table.add_row(str(idx), item.id, item.group_label, item.question, item.location_summary)
     return table

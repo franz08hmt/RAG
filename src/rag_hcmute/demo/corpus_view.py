@@ -28,6 +28,22 @@ DIEU_METADATA_WARNING_TEXT = (
     "nhãn Điều có thể sai — lỗi nhận diện đề mục đã phân tích trong báo cáo"
 )
 
+_SHORT_DOC_PREFIXES = (
+    ("HCMUTE_QCDT_1727_2021__", "QCDT_1727__"),
+    ("HCMUTE_SOTAYSV_2024__", "SOTAYSV_24__"),
+    ("HCMUTE_FIT_TTTN_2022__", "FIT_TTTN__"),
+)
+
+
+def short_chunk_id(chunk_id: str) -> str:
+    """Rút gọn tiền tố tên tài liệu nhưng luôn giữ nguyên phần mã chunk cuối (vd. __c0006)."""
+    for prefix, replacement in _SHORT_DOC_PREFIXES:
+        if chunk_id.startswith(prefix):
+            return replacement + chunk_id[len(prefix):]
+    if chunk_id.startswith("HCMUTE_"):
+        return chunk_id[len("HCMUTE_"):]
+    return chunk_id
+
 
 @dataclass(frozen=True)
 class TokenizerCounter:

@@ -140,13 +140,13 @@ def execute_qa_turn(
 
 def render_top_hits_table(hits: tuple[RetrievalHit, ...], *, title: str = "Top-5 nguồn truy xuất (RRF k=60)") -> Table:
     """Dựng bảng Rich hiển thị Top-k nguồn với trích đoạn ngắn đã che PII."""
-    table = Table(title=title, show_lines=True, expand=True)
-    table.add_column("#", justify="right", width=3, style="bold cyan", no_wrap=True)
-    table.add_column("Văn bản", ratio=2)
-    table.add_column("Chương / Điều", ratio=2)
-    table.add_column("Trang PDF", justify="center", width=9, no_wrap=True)
-    table.add_column("Điểm RRF", justify="right", width=8, no_wrap=True)
-    table.add_column("Trích đoạn (đã che PII)", ratio=4)
+    table = Table(title=title, show_lines=True, expand=False)
+    table.add_column("#", justify="right", width=3, style="bold cyan")
+    table.add_column("Văn bản", max_width=18, overflow="ellipsis")
+    table.add_column("Chương / Điều", max_width=18, overflow="ellipsis")
+    table.add_column("Trang PDF", justify="center", width=9)
+    table.add_column("Điểm RRF", justify="right", width=8)
+    table.add_column("Trích đoạn (đã che PII)", max_width=36, overflow="ellipsis")
 
     for hit in hits:
         page_label = (

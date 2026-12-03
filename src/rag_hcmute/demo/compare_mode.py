@@ -20,6 +20,7 @@ from rag_hcmute.console_app import (
     RERANKER_CANDIDATE_DEPTH,
     _chunks_by_id,
 )
+from rag_hcmute.demo.corpus_view import short_chunk_id
 from rag_hcmute.demo.health import DEFAULT_RERANKER_PATH
 from rag_hcmute.demo.qa_mode import _safe_move_to_cuda
 from rag_hcmute.demo.question_bank import SampleQuestion
@@ -153,10 +154,11 @@ def render_comparison_table(
     chunk_freq = Counter(hit.chunk_id for col in columns for hit in col.hits)
     ref_loc = sample.reference_location if sample is not None else None
 
-    table = Table(title=f"So sánh Top-{top_k} giữa các phương pháp truy xuất", show_lines=True, expand=True)
-    table.add_column("#", justify="right", width=3, style="bold cyan", no_wrap=True)
+    table = Table(title=f"So sánh Top-{top_k} giữa các phương pháp truy xuất", show_lines=True, expand=False)
+    table.add_column("#", justify="right", width=3, style="bold cyan")
+    col_max = 28 if len(columns) <= 3 else 18
     for col in columns:
-        table.add_column(f"{col.label}\n({col.latency_ms:.1f} ms)", ratio=1)
+        table.add_column(f"{col.label}\n({col.latency_ms:.1f} ms)", max_width=col_max, overflow="ellipsis")
 
     for rank_idx in range(top_k):
         row_cells = [str(rank_idx + 1)]
@@ -170,7 +172,7 @@ def render_comparison_table(
                 if hit.pdf_page_start == hit.pdf_page_end
                 else f"tr.{hit.pdf_page_start}–{hit.pdf_page_end}"
             )
-            short_id = hit.chunk_id.replace("HCMUTE_", "")
+            short_id = short_chunk_id(hit.chunk_id)
             sec = hit.section_path or "-"
             chunk_obj = chunks_map.get(hit.chunk_id)
             is_ref = bool(ref_loc and chunk_obj is not None and ref_loc.matches_chunk(chunk_obj))
